@@ -1,0 +1,10 @@
+services:
+  ice-server:
+    build: .
+    container_name: ice-server
+    volumes:
+      - ./workspace:/workspace
+    ports:
+      - "10000:10000/tcp"
+      - "10000:10000/udp"
+    tty: true

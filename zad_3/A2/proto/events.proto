@@ -1,0 +1,57 @@
+syntax = "proto3";
+package notifications.v1;
+
+option java_multiple_files = true;
+
+import "google/protobuf/timestamp.proto";
+
+service EventService {
+  rpc Subscribe   (SubscribeRequest)   returns (stream EventNotification);
+  rpc Unsubscribe (UnsubscribeRequest) returns (UnsubscribeResponse);
+  rpc ListCatalog (CatalogRequest)     returns (CatalogResponse);
+}
+
+enum EventCategory {
+  EVENT_CATEGORY_UNSPECIFIED = 0;
+  EVENT_CATEGORY_SPORTS      = 1;
+  EVENT_CATEGORY_CULTURE     = 2;
+  EVENT_CATEGORY_TECH        = 3;
+  EVENT_CATEGORY_COMMUNITY   = 4;
+}
+
+message SubscribeRequest {
+  string subscription_token = 1;
+  repeated EventCategory categories = 2;
+  repeated string tags = 3;
+  repeated string cities = 4;
+  optional google.protobuf.Timestamp starts_after  = 5;
+  optional google.protobuf.Timestamp starts_before = 6;
+  uint64 resume_from_seq = 7;
+}
+
+message UnsubscribeRequest  { string subscription_token = 1; }
+message UnsubscribeResponse {
+  bool   ok               = 1;
+  uint32 dropped_buffered = 2;
+}
+
+
+message EventNotification {
+  uint64                    seq         = 1;
+  google.protobuf.Timestamp issued_at   = 2;
+  string                    event_id    = 3;
+  string                    title       = 4;
+  string                    description = 5;
+  EventCategory             category    = 6;
+  repeated string           tags        = 7;
+  string                    city        = 8;
+  string                    venue       = 9;
+  google.protobuf.Timestamp starts_at   = 10;
+}
+
+message CatalogRequest  {}
+message CatalogResponse {
+  repeated EventCategory supported_categories = 1;
+  repeated string        known_tags           = 2;
+  repeated string        known_cities         = 3;
+}

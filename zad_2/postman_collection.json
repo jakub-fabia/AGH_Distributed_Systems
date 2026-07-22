@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "TravelReady API",
+    "description": "Collection for testing the TravelReady REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "api_key",
+      "value": "travelready_dev_abc123"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/travel/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel", "health"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Valid Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"Warsaw\",\n  \"destination_city\": \"Tokyo\",\n  \"departure_date\": \"2026-04-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Missing API Key (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"Warsaw\",\n  \"destination_city\": \"Tokyo\",\n  \"departure_date\": \"2026-04-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Invalid City (empty)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"\",\n  \"destination_city\": \"Tokyo\",\n  \"departure_date\": \"2026-04-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Past Date (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"Warsaw\",\n  \"destination_city\": \"Tokyo\",\n  \"departure_date\": \"2020-01-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Unknown City (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"Warsaw\",\n  \"destination_city\": \"Xyzzyville\",\n  \"departure_date\": \"2026-04-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "Plan Travel - Wrong API Key (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "wrong_key"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin_city\": \"Warsaw\",\n  \"destination_city\": \"Tokyo\",\n  \"departure_date\": \"2026-04-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/travel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "travel"]
+        }
+      }
+    },
+    {
+      "name": "OpenAPI Docs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/docs",
+          "host": ["{{base_url}}"],
+          "path": ["docs"]
+        }
+      }
+    }
+  ]
+}

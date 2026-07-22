@@ -1,0 +1,38 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Europe/Warsaw
+
+# --- Podstawowe narzędzia i środowiska ---
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    wget \
+    iputils-ping \
+    net-tools \    
+    curl \
+    git \
+    cmake \
+    pkg-config \
+    unzip \
+    software-properties-common \
+    python3 \
+    python3-pip \
+    python3-venv \
+    openjdk-17-jdk \
+    maven \
+    ca-certificates \
+    lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+
+# ==========================================================
+# ====================== ICE 3.7 ===========================
+# ==========================================================
+
+RUN wget "https://download.zeroc.com/ice/3.7/ubuntu24.04/ice-repo-3.7_1.0.0_all.deb" -O ice-repo.deb
+RUN dpkg -i ice-repo.deb
+RUN rm ice-repo.deb
+RUN apt-get update
+RUN apt-get install -y python3-zeroc-ice
+RUN apt-get install -y zeroc-ice-compilers
+
+CMD ["python3", "/workspace/main.py"]

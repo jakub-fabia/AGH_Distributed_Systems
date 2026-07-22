@@ -1,0 +1,59 @@
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: raylab
+spec:
+  rayVersion: "2.55.1"
+  enableInTreeAutoscaling: false
+
+  headGroupSpec:
+    serviceType: ClusterIP
+    rayStartParams:
+      dashboard-host: "0.0.0.0"
+      num-cpus: "0"
+    template:
+      metadata:
+        labels:
+          app: ray-head
+      spec:
+        containers:
+          - name: ray-head
+            image: rayproject/ray:2.55.1-py310
+            imagePullPolicy: IfNotPresent
+            ports:
+              - containerPort: 6379
+                name: gcs
+              - containerPort: 8265
+                name: dashboard
+              - containerPort: 10001
+                name: client
+            resources:
+              limits:
+                cpu: "1"
+                memory: "2Gi"
+              requests:
+                cpu: "300m"
+                memory: "1Gi"
+
+  workerGroupSpecs:
+    - replicas: 2
+      minReplicas: 2
+      maxReplicas: 2
+      groupName: workers
+      rayStartParams: {}
+      template:
+        metadata:
+          labels:
+            app: ray-worker
+        spec:
+          containers:
+            - name: ray-worker
+              image: rayproject/ray:2.55.1-py310
+              imagePullPolicy: IfNotPresent
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: "2Gi"
+                requests:
+                  cpu: "300m"
+                  memory: "1Gi"

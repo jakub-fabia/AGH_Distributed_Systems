@@ -1,0 +1,23 @@
+services:
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - 5672:5672
+      - 15672:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: kalo
+      RABBITMQ_DEFAULT_PASS: kalo
+
+configs:
+  rabbitmq-plugins:
+    content: "[rabbitmq_management]."
+  rabbitmq-conf:
+    file: ./rabbitmq.conf
+
+volumes:
+  rabbitmq-lib:
+    driver: local
+  rabbitmq-log:
+    driver: local

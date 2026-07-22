@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelReady</title>
+</head>
+<body>
+    <h1>TravelReady</h1>
+    <form id="travel-form">
+        <div>
+            <label for="origin_city">Origin City:</label><br>
+            <input type="text" id="origin_city" name="origin_city" required>
+        </div>
+        <div>
+            <label for="destination_city">Destination City:</label><br>
+            <input type="text" id="destination_city" name="destination_city" required>
+        </div>
+        <div>
+            <label for="departure_date">Departure Date:</label><br>
+            <input type="date" id="departure_date" name="departure_date" required>
+        </div>
+        <br>
+        <button type="submit">Search</button>
+    </form>
+
+    <div id="loading" style="display:none;"><strong>Loading...</strong></div>
+    <div id="results"></div>
+
+    <script>
+        document.getElementById("travel-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const loading = document.getElementById("loading");
+            const results = document.getElementById("results");
+            loading.style.display = "block";
+            results.innerHTML = "";
+
+            const body = {
+                origin_city: document.getElementById("origin_city").value,
+                destination_city: document.getElementById("destination_city").value,
+                departure_date: document.getElementById("departure_date").value,
+            };
+
+            try {
+                const resp = await fetch("/api/travel", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-API-Key": "travelready_dev_abc123",
+                    },
+                    body: JSON.stringify(body),
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    results.innerHTML = `<p><strong>Error:</strong> ${data.detail || JSON.stringify(data)}</p>`;
+                    return;
+                }
+
+                let html = `<h2>Results for ${data.destination_city}</h2>`;
+
+                // Summary
+                html += "<div style='border:1px solid #ccc; padding:12px; margin-bottom:16px; background:#f9f9f9;'>";
+                html += "<h3 style='margin-top:0;'>Overview</h3>";
+                const c = data.country && !data.country.error ? data.country : null;
+                const w = data.weather && !data.weather.error ? data.weather : null;
+                const tr0 = data.travel_risk && !data.travel_risk.error ? data.travel_risk : null;
+                const fl = Array.isArray(data.flights) && data.flights.length > 0 ? data.flights : null;
+
+                if (c) html += `<p>${c.flag} <strong>${c.name}</strong> — Capital: ${c.capital}, Currency: ${c.currency}</p>`;
+                if (tr0 && tr0.level != null) {
+                    const color = tr0.level >= 4 ? "red" : tr0.level >= 3 ? "orange" : tr0.level >= 2 ? "goldenrod" : "green";
+                    html += `<p>Advisory: <strong style="color:${color}">Level ${tr0.level} — ${tr0.label}</strong></p>`;
+                }
+                if (w) html += `<p>Weather: ${w.avg_temp}&deg;C avg (${w.min_temp}&deg;C – ${w.max_temp}&deg;C) — ${w.packing_suggestion}</p>`;
+                if (fl) html += `<p>Cheapest flight: <strong>${fl[0].price}</strong> with ${fl[0].airline} (${fl[0].duration}, ${fl[0].stops === 0 ? "direct" : fl[0].stops + " stop(s)"})</p>`;
+                if (tr0 && tr0.do_not_travel && tr0.do_not_travel.length) html += `<p style="color:red;"><strong>Do Not Travel: ${tr0.do_not_travel.join(", ")}</strong></p>`;
+                html += "</div>";
+
+                // Country Info
+                html += "<h3>Country Info</h3>";
+                if (data.country && data.country.error) {
+                    html += `<p>Error: ${data.country.error}</p>`;
+                } else if (data.country) {
+                    html += `<p>${data.country.flag} <strong>${data.country.name}</strong></p>`;
+                    html += `<p>Capital: ${data.country.capital}</p>`;
+                    html += `<p>Currency: ${data.country.currency}</p>`;
+                    html += `<p>Language: ${data.country.language}</p>`;
+                    if (data.country.population) html += `<p>Population: ${data.country.population.toLocaleString()}</p>`;
+                    if (data.country.region) html += `<p>Region: ${data.country.region}${data.country.subregion ? ' / ' + data.country.subregion : ''}</p>`;
+                    if (data.country.timezones && data.country.timezones.length) html += `<p>Timezones: ${data.country.timezones.join(', ')}</p>`;
+                    if (data.country.driving_side) html += `<p>Driving side: ${data.country.driving_side}</p>`;
+                }
+
+                // Weather
+                html += "<h3>Weather</h3>";
+                if (data.weather && data.weather.error) {
+                    html += `<p>Error: ${data.weather.error}</p>`;
+                } else if (data.weather) {
+                    html += `<p>Avg: ${data.weather.avg_temp}&deg;C | Max: ${data.weather.max_temp}&deg;C | Min: ${data.weather.min_temp}&deg;C</p>`;
+                    html += `<p>${data.weather.packing_suggestion}</p>`;
+                    html += "<table border='1'><tr><th>Date</th><th>Max</th><th>Min</th><th>Rain %</th></tr>";
+                    for (const d of data.weather.daily) {
+                        html += `<tr><td>${d.date}</td><td>${d.temp_max}</td><td>${d.temp_min}</td><td>${d.precipitation_probability ?? "N/A"}</td></tr>`;
+                    }
+                    html += "</table>";
+                }
+
+                // Flights
+                html += "<h3>Flights (Top 5 Cheapest)</h3>";
+                if (data.flights && data.flights.error) {
+                    html += `<p>Error: ${data.flights.error}</p>`;
+                } else if (Array.isArray(data.flights) && data.flights.length > 0) {
+                    html += "<table border='1'><tr><th>Airline</th><th>Departure</th><th>Arrival</th><th>Duration</th><th>Price</th><th>Stops</th></tr>";
+                    for (const f of data.flights) {
+                        html += `<tr><td>${f.airline}</td><td>${f.departure_time}</td><td>${f.arrival_time}</td><td>${f.duration}</td><td>${f.price}</td><td>${f.stops}</td></tr>`;
+                    }
+                    html += "</table>";
+                } else {
+                    html += "<p>No flights found.</p>";
+                }
+
+                // Travel Risk
+                html += "<h3>Travel Risk</h3>";
+                if (data.travel_risk && data.travel_risk.error) {
+                    html += `<p>Error: ${data.travel_risk.error}</p>`;
+                } else if (data.travel_risk) {
+                    const tr = data.travel_risk;
+                    html += `<p>${tr.flag || ""} <strong>${tr.country_name || "Unknown"}</strong> (${tr.country_code || ""})</p>`;
+                    html += `<p><strong>${tr.headline || ""}</strong></p>`;
+                    if (tr.level != null) html += `<p>Advisory Level: <strong>${tr.level}</strong> &mdash; ${tr.label || ""}</p>`;
+                    if (tr.reasons && tr.reasons.length) html += `<p>Reasons: ${tr.reasons.join(", ")}</p>`;
+                    if (tr.summary_points && tr.summary_points.length) {
+                        html += "<ul>";
+                        for (const pt of tr.summary_points) html += `<li>${pt}</li>`;
+                        html += "</ul>";
+                    }
+                    if (tr.trend_direction) html += `<p>Trend: <strong>${tr.trend_direction}</strong>${tr.freedom_status ? " | Freedom status: " + tr.freedom_status : ""}</p>`;
+                    if (tr.trend_signals && tr.trend_signals.length) {
+                        html += "<p>Signals:</p><ul>";
+                        for (const s of tr.trend_signals) html += `<li>${s}</li>`;
+                        html += "</ul>";
+                    }
+                    if (tr.do_not_travel && tr.do_not_travel.length) html += `<p><strong>Do Not Travel:</strong> ${tr.do_not_travel.join(", ")}</p>`;
+                    if (tr.movement_restrictions) html += `<p>⚠ Movement restrictions in effect</p>`;
+                    if (tr.restriction_details && tr.restriction_details.length) {
+                        html += "<p>Restrictions:</p><ul>";
+                        for (const d of tr.restriction_details) html += `<li>${d}</li>`;
+                        html += "</ul>";
+                    }
+                    if (tr.currency || tr.language) html += `<p>Currency: ${tr.currency || "N/A"} | Language: ${tr.language || "N/A"}</p>`;
+                    if (tr.notable_restrictions && tr.notable_restrictions.length) {
+                        html += "<p>Entry/Exit Notes:</p><ul>";
+                        for (const n of tr.notable_restrictions) html += `<li>${n}</li>`;
+                        html += "</ul>";
+                    }
+                    if (tr.state_dept_url) html += `<p><a href="${tr.state_dept_url}" target="_blank">State Dept. Advisory</a></p>`;
+                    if (tr.updated_at) html += `<p><small>Last updated: ${tr.updated_at}</small></p>`;
+                } else {
+                    html += "<p>No travel risk data available.</p>";
+                }
+
+
+                results.innerHTML = html;
+            } catch (err) {
+                results.innerHTML = `<p><strong>Error:</strong> ${err.message}</p>`;
+            } finally {
+                loading.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>

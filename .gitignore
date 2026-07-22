@@ -1,0 +1,64 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+wheels/
+.venv/
+venv/
+env/
+.python-version
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- Java / build output ----
+*.class
+target/
+out/
+bin/
+
+# ---- Gradle ----
+.gradle/
+
+# ---- Downloaded dependency jars (keep the Gradle wrapper) ----
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---- Logs ----
+*.log
+
+# ---- Generated RPC stubs (regenerate from .proto / .ice) ----
+generated/
+
+# ---- Capture / serialization artifacts ----
+*.pcapng
+*.ser
+
+# ---- IDE / editor ----
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Secrets / env ----
+.env
+*.env.local
+
+# ---- PDFs (lecture notes, papers, task specs) ----
+*.pdf
+
+# ---- Text files (declarations, scratch notes) ----
+*.txt
+
+# ---- Submission archives ----
+Fabia-Jakub-*.zip
+fabia-jakub-*.zip
+
+# ---- Third-party distributions (downloaded, not source) ----
+lab_6/apache-zookeeper-*-bin/

@@ -1,0 +1,68 @@
+plugins {
+    id 'application'
+    id 'java'
+    id 'com.google.protobuf' version '0.9.5'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories { mavenCentral() }
+
+ext {
+    grpcVersion     = '1.80.0'
+    protobufVersion = '4.28.3'
+}
+
+dependencies {
+    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+    implementation "io.grpc:grpc-stub:${grpcVersion}"
+    implementation "io.grpc:grpc-services:${grpcVersion}"
+    implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+    implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+    implementation "com.google.protobuf:protobuf-java-util:${protobufVersion}"
+    compileOnly    'org.apache.tomcat:annotations-api:6.0.53'
+    implementation 'org.slf4j:slf4j-api:2.0.13'
+    implementation 'ch.qos.logback:logback-classic:1.5.7'
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir '/home/jfabia/University/SR/zad_3/A2/proto/'
+        }
+    }
+}
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:3.25.8"
+    }
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {}
+        }
+    }
+}
+
+application {
+    mainClass = 'notifications.server.Main'
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+// Convenience: print the gRPC port when running
+run {
+    systemProperty 'grpc.port', System.getProperty('grpc.port', '50051')
+    standardInput = System.in
+}

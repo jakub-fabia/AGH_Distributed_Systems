@@ -1,0 +1,50 @@
+networks:
+  raylab-net:
+    name: raylab-net
+
+volumes:
+  shared:
+
+services:
+  bootstrap:
+    build:
+      context: ./tooling
+    image: ray-lab-tooling:latest
+    container_name: ray-lab-bootstrap
+    user: "0:0"
+    networks:
+      - raylab-net
+    environment:
+      KIND_EXPERIMENTAL_DOCKER_NETWORK: raylab-net
+      CLUSTER_NAME: raylab
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./scripts:/scripts:ro
+      - ./k8s:/k8s:ro
+      - shared:/shared
+    command: ["bash", "/scripts/bootstrap.sh"]
+    restart: "no"
+
+  cli:
+    image: ray-lab-tooling:latest
+    container_name: ray-lab-cli
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    user: "0:0"
+    networks:
+      - raylab-net
+    ports:
+      - "8265:8265"
+      - "10001:10001"
+      - "8888:8888"
+    environment:
+      KUBECONFIG: /shared/kubeconfig
+      RAY_ADDRESS: "ray://127.0.0.1:10001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./scripts:/scripts:ro
+      - ./notebooks:/notebooks
+      - shared:/shared:ro
+    command: ["bash", "/scripts/cli-entrypoint.sh"]
+    restart: unless-stopped
